@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egy kép, öt következmény – online veszélyek tinédzsereknek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6; --card:#ffffff; --ink:#1b1b3a; --muted:#585a78;
+  --alert:#e4005a; --warn:#ffd23f; --safe:#17805a; --line:#cfd5e3;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12122a; --card:#1c1c3c; --ink:#eceefb; --muted:#a6a9c9; --alert:#ff4d8d; --safe:#3ccf98; --line:#3a3a63; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.65 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--alert)}
+:focus-visible{outline:3px solid var(--alert);outline-offset:2px}
+
+/* hero */
+.hero{max-width:1000px;margin:0 auto;padding:4rem 1.25rem 2rem;display:grid;gap:2rem;grid-template-columns:1.2fr 1fr;align-items:center}
+.hero h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);max-width:46ch}
+.btn{display:inline-block;margin-top:1rem;padding:.8rem 1.3rem;background:var(--ink);color:var(--bg);border-radius:.5rem;text-decoration:none;font-weight:700}
+.notifs{display:grid;gap:.7rem}
+.notif{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem 1rem;font-size:.95rem;box-shadow:0 1px 0 var(--line)}
+.notif b{display:block;font-size:.8rem;color:var(--muted);font-weight:400}
+.notif:nth-child(2){margin-left:1.2rem}
+.notif:nth-child(3){margin-left:2.4rem;border-color:var(--alert)}
+
+/* layout */
+.wrap{max-width:1000px;margin:0 auto;padding:0 1.25rem 3rem;display:grid;grid-template-columns:150px 1fr;gap:2.5rem}
+.rail{position:sticky;top:1rem;align-self:start;display:grid;gap:.2rem;padding-top:1rem}
+.rail a{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--muted);font-size:.9rem;padding:.35rem 0;border-left:3px solid var(--line);padding-left:.7rem}
+.rail a.on{color:var(--ink);border-left-color:var(--alert);font-weight:700}
+main{min-width:0}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.3rem 1.5rem;margin-bottom:2rem}
+.intro h2{font-size:1.4rem;margin-bottom:.5rem}
+.intro dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem}
+.intro dt{font-weight:700}.intro dd{margin:0}
+
+/* chapters */
+.chap{padding:2.2rem 0;border-top:2px solid var(--line);scroll-margin-top:1rem}
+.chap h2{font-size:clamp(1.7rem,4vw,2.5rem);margin-bottom:1rem}
+.chat{display:grid;gap:.55rem;margin:1.2rem 0;max-width:34rem}
+.msg{padding:.6rem .95rem;border-radius:1.1rem;max-width:82%;background:var(--card);border:1px solid var(--line)}
+.msg.me{justify-self:end;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg.bad{border-color:var(--alert);border-width:2px}
+.msg small{display:block;color:var(--muted);font-size:.75rem}
+.msg.me small{color:inherit;opacity:.7}
+.link{font-family:ui-monospace,monospace;font-size:.85rem;word-break:break-all;color:var(--alert)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.3rem}
+.box{border-radius:.8rem;padding:1rem 1.2rem;border:1px solid var(--line);background:var(--card)}
+.box h3{font-size:1.05rem;margin-bottom:.4rem}
+.box.risk{border-left:6px solid var(--alert)}
+.box.do{border-left:6px solid var(--safe)}
+.box ul{margin:.3rem 0 0;padding-left:1.1rem}
+.chain{margin-top:1rem;padding:.8rem 1rem;background:var(--warn);color:#1b1b3a;border-radius:.6rem;font-weight:700}
+
+/* quiz */
+.quiz{margin-top:1rem;display:grid;gap:1.2rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1rem 1.2rem}
+.q p{margin:0 0 .6rem;font-weight:700}
+.q button{display:block;width:100%;text-align:left;margin:.35rem 0;padding:.6rem .8rem;border:2px solid var(--line);border-radius:.5rem;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.q button:hover{border-color:var(--ink)}
+.q button.ok{border-color:var(--safe);background:color-mix(in srgb,var(--safe) 18%,transparent)}
+.q button.no{border-color:var(--alert);background:color-mix(in srgb,var(--alert) 15%,transparent)}
+.q .fb{display:none;margin-top:.5rem;color:var(--muted)}
+.q.done .fb{display:block}
+.score{font-weight:700;font-size:1.1rem}
+
+footer{max-width:1000px;margin:0 auto;padding:2rem 1.25rem 4rem;border-top:2px solid var(--line);color:var(--muted);font-size:.95rem}
+footer h2{color:var(--ink);font-size:1.3rem;margin:1.2rem 0 .4rem}
+footer li{margin:.4rem 0}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding-top:2.5rem}
+  .wrap{grid-template-columns:1fr}
+  .rail{display:none}
+  .cols{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <h1>Egy kép, öt következmény</h1>
+    <p>Bence 16 éves, és csak egy bulis fotót posztolt. Kövesd végig, hogyan lesz egyetlen képből adatszivárgás, hamis profil és hosszú távú következmény – és mit tehetsz, hogy ne te legyél a következő.</p>
+    <a class="btn" href="#kep">Kezdjük a történetet</a>
+  </div>
+  <div class="notifs" aria-hidden="true">
+    <div class="notif"><b>Tegnap 22:14</b>Dani megjelölt téged egy képen</div>
+    <div class="notif"><b>Ma 08:02</b>Gratulálunk! Nyertél egy telefont. Kattints ide!</div>
+    <div class="notif"><b>Ma 15:47</b>Új bejelentkezés ismeretlen eszközről</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="rail" aria-label="Fejezetek">
+    <a href="#kep">Kép</a>
+    <a href="#adathalaszat">Adathalászat</a>
+    <a href="#jelszo">Jelszó</a>
+    <a href="#hamis">Hamis profil</a>
+    <a href="#labnyom">Lábnyom</a>
+    <a href="#kviz">Kvíz</a>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h2>Miről szól ez az oldal?</h2>
+      <dl>
+        <dt>Kinek?</dt><dd>14–18 éves középiskolásoknak.</dd>
+        <dt>Mit?</dt><dd>Hogyan kapcsolódik egymáshoz a személyiségjogok megsértése, az adatbiztonsági hibák és az identitáslopás.</dd>
+        <dt>Milyen céllal?</dt><dd>Hogy felismerd a veszélyeket, és legyenek konkrét lépéseid ellenük.</dd>
+      </dl>
+    </section>
+
+    <section class="chap" id="kep">
+      <h2>1. A kép, amit nem te töltöttél fel</h2>
+      <p>Bence egy buli után kedvetlenül ül a kanapén. Dani feltöltött egy képet, amin Bence rosszul néz ki, és nyilvánosra állította.</p>
+      <div class="chat">
+        <div class="msg"><small>Dani</small>Kitettem a tegnapi képet haha 😂</div>
+        <div class="msg me"><small>Bence</small>Töröld le légyszi, nem akarom, hogy mindenki lássa</div>
+        <div class="msg"><small>Dani</small>Ne csináld már, vicces!</div>
+      </div>
+      <div class="cols">
+        <div class="box risk"><h3>Mi a baj?</h3><p>Bence képmása személyes adat. A Polgári Törvénykönyv szerint a képmás elkészítéséhez és felhasználásához a megjelenített személy hozzájárulása kell. A nyilvános kép bárkinek elérhető: lementhetik, továbbküldhetik, felhasználhatják.</p></div>
+        <div class="box do"><h3>Mit tehetsz?</h3>
+          <ul>
+            <li>Kérd meg a feltöltőt, hogy törölje, és kérj jelentést az oldalon is.</li>
+            <li>Állítsd be, hogy a címkézéseket jóvá kelljen hagynod.</li>
+            <li>Te is kérdezz, mielőtt másról posztolsz.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="chain">Kapcsolat: a nyilvános képből és a címkékből neved, iskolád és ismerőseid is kiderülnek. Ez már alapanyag a következő fejezethez.</p>
+    </section>
+
+    <section class="chap" id="adathalaszat">
+      <h2>2. A „nyeremény”, ami nem nyeremény</h2>
+      <p>Másnap reggel Bence üzenetet kap. Pont az iskolája és a neve szerepel benne, ezért hihetőnek tűnik.</p>
+      <div class="chat">
+        <div class="msg bad"><small>Ismeretlen szám</small>Szia Bence! Az iskolád nyereményjátékán nyertél egy telefont. Vedd át itt:<br><span class="link">http://nyeremeny-atvetel.example/bence</span></div>
+      </div>
+      <div class="cols">
+        <div class="box risk"><h3>Mi a baj?</h3><p>Ez adathalászat (phishing). A hamis oldal bejelentkezési adatokat, jelszót, néha bankkártyaszámot kér. A csalók a nyilvános adatokból személyre szabják az üzenetet, ettől hiteles benyomást kelt.</p></div>
+        <div class="box do"><h3>Mit tehetsz?</h3>
+          <ul>
+            <li>Siettető, nyereményes, fenyegető üzenetben ne kattints a linkre.</li>
+            <li>Nézd meg a feladót és a link valódi címét.</li>
+            <li>Soha ne adj meg jelszót egy üzenetből nyitott oldalon.</li>
+            <li>Ha nem vagy biztos, kérdezz meg egy felnőttet vagy a tanárodat.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="chain">Kapcsolat: Bence rákattint, és beírja a közösségi oldalas jelszavát. A csalóké lett.</p>
+    </section>
+
+    <section class="chap" id="jelszo">
+      <h2>3. Ugyanaz a jelszó mindenhol</h2>
+      <p>Bence ugyanazt a jelszót használja a közösségi oldalon, az e-mailjében és a játékfiókjában. A csalók kipróbálják a megszerzett jelszót más oldalakon is.</p>
+      <div class="chat">
+        <div class="msg bad"><small>Értesítés</small>Új bejelentkezés ismeretlen eszközről. Te voltál?</div>
+      </div>
+      <div class="cols">
+        <div class="box risk"><h3>Mi a baj?</h3><p>Ha egy jelszó kiszivárog, az összes fiókod veszélybe kerül, ahol ugyanazt használod. Az e-mail fiók különösen kritikus, mert ott lehet jelszót visszaállítani.</p></div>
+        <div class="box do"><h3>Mit tehetsz?</h3>
+          <ul>
+            <li>Használj hosszú jelszót vagy több szóból álló mondatot, minden fiókhoz mást.</li>
+            <li>Kapcsold be a kétlépcsős azonosítást.</li>
+            <li>Használj jelszókezelőt, és változtass jelszót, ha gyanús bejelentkezést látsz.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="chain">Kapcsolat: a csalók most már Bence nevében is be tudnak lépni, és az összes képét és adatát el tudják érni.</p>
+    </section>
+
+    <section class="chap" id="hamis">
+      <h2>4. Bence második élete</h2>
+      <p>Egy hét múlva Bence barátai furcsa üzeneteket kapnak „tőle”: pénzt kér kölcsön, vagy kínos képeket küld. Valaki Bence képeivel és adataival hamis profilt hozott létre.</p>
+      <div class="chat">
+        <div class="msg bad"><small>„Bence” (hamis profil)</small>Szia, bajban vagyok, át tudsz utalni 20 000 Ft-ot? Holnap visszaadom!</div>
+        <div class="msg"><small>Barát</small>Ez tényleg te vagy? Nem tudom, mit higgyek.</div>
+      </div>
+      <div class="cols">
+        <div class="box risk"><h3>Mi a baj?</h3><p>Ez személyazonosság-lopás. A hamis profil Bence nevében csal, és rontja a hírnevét. Bence akkor is magyarázkodhat, ha ő maga semmit sem tett.</p></div>
+        <div class="box do"><h3>Mit tehetsz?</h3>
+          <ul>
+            <li>Jelentsd a hamis profilt az oldalon, és szólj az ismerőseidnek.</li>
+            <li>Szólj a szüleidnek vagy a tanárodnak, és ha kár ért, tegyetek feljelentést.</li>
+            <li>Ha segítségre van szükséged: Kék Vonal Gyermekkrízis Alapítvány, 116-111.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="chain">Kapcsolat: az egész lánc egy nyilvános képpel kezdődött, és a személyes adataid mind hozzájárultak a csaláshoz.</p>
+    </section>
+
+    <section class="chap" id="labnyom">
+      <h2>5. A lábnyom marad</h2>
+      <p>Bence rendbe teszi a fiókjait, de a régi képek és bejegyzések már máshol is megjelentek. Amit az interneten egyszer megosztunk, azt nehéz teljesen eltüntetni.</p>
+      <div class="cols">
+        <div class="box risk"><h3>Mi a baj?</h3><p>A digitális lábnyom az összes online nyomod: képek, kommentek, lájkok, kereséseid. Később egy egyetem, egy munkáltató vagy egy ismerős is rákereshet erre.</p></div>
+        <div class="box do"><h3>Mit tehetsz?</h3>
+          <ul>
+            <li>Keress rá időnként a saját nevedre.</li>
+            <li>Állítsd privátra a profilod, és szűrd, kik láthatják a képeidet.</li>
+            <li>Poszt előtt gondold át: vállalnám ezt tíz év múlva is?</li>
+          </ul>
+        </div>
+      </div>
+      <p class="chain">Összegzés: kép → adat → hozzáférés → hamis identitás → lábnyom. Bármelyik láncszemnél meg lehet állítani a folyamatot.</p>
+    </section>
+
+    <section class="chap" id="kviz">
+      <h2>Próbáld ki magad</h2>
+      <div class="quiz" id="quiz"></div>
+      <p class="score" id="score" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <h2>Források</h2>
+  <p>Az oldal elkészítéséhez ezeket a forrásokat használtuk:</p>
+  <ul>
+    <li>Nemzeti Kibervédelmi Intézet: <em>Digitális visszaélések</em>. <a href="https://nki.gov.hu/wp-content/uploads/2021/05/digitális-visszaélések.pdf" target="_blank" rel="noopener">nki.gov.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH): <em>Állásfoglalás a hozzájárulásról fényképkészítéshez</em>. <a href="https://www.naih.hu/files/Adatved_allasfoglalas_Hozzajarulas-fenykepkesziteshez.pdf" target="_blank" rel="noopener">naih.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>Biró Gabriella – Kiss Milán: <em>Adathalászat és az ellene történő egyes védekezési lehetőségek</em>. Gazdaság és Pénzügy, 2024/4. <a href="https://real.mtak.hu/218669/1/417-440%20BiroKiss.pdf" target="_blank" rel="noopener">real.mtak.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>Nemzeti Kibervédelmi Intézet: <em>Mobile Security Threats – CTI jelentés</em>. <a href="https://nki.gov.hu/wp-content/uploads/2022/06/Mobile-Security-Threats_CTI_jelentes.pdf" target="_blank" rel="noopener">nki.gov.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>NMHH: <em>A 13–16 éves korosztály közösségimédia-használati szokásait felmérő kutatás eredményei</em>. <a href="https://nmhh.hu/dokumentum/248474/A_1316_eves_korosztaly_kozossegimedia_hasznalati_szokasait_felmero_kutatas_eredmenyei.pdf" target="_blank" rel="noopener">nmhh.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>NMHH Internet Hotline (jogsegélyszolgálat): <a href="https://english.nmhh.hu/internethotline-intro" target="_blank" rel="noopener">english.nmhh.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>NAIH: <em>Key to the world of the net</em> (gyerekeknek szóló tájékoztató). <a href="https://naih.hu/key-to-the-world-of-the-net-.html" target="_blank" rel="noopener">naih.hu</a>, letöltve: 2026. 12. 03.</li>
+    <li>Európai Ifjúsági Portál: <em>Biztonságos internethasználat</em>. <a href="https://youth.europa.eu/get-involved/your-rights-and-inclusion/be-safe-online_hu" target="_blank" rel="noopener">youth.europa.eu</a>, letöltve: 2026. 12. 03.</li>
+    <li>Eduline: <em>Már egy középiskolásnak is óriási a digitális lábnyoma</em> (szponzorált tartalom). <a href="https://eduline.hu/brandcontent/20240325_tudatosnet-biztonsagos-nethasznalat-fiatalok-social-media" target="_blank" rel="noopener">eduline.hu</a>, letöltve: 2026. 12. 03.</li>
+  </ul>
+  <h2>Készítők</h2>
+  <p>[Szilágyi Roland, Nagy-Eszlári Axel], [11/2], [Miskolci Herman Ottó Gimnázium], 2026.</p>
+  <h2>AI-használat</h2>
+  <p>Az oldal vázát és szövegét Claude (Anthropic) Sonnet 5.5 modell segítségével készítettem, a forrásgyűjtést és az ellenőrzést magam végeztem.</p>
+</footer>
+
+<script>
+const questions = [
+  {q:"Kapsz egy üzenetet: „Nyertél egy telefont, kattints ide!” Mit teszel?",
+   a:["Rákattintok, hátha igaz","Nem kattintok, és törlöm vagy jelentem az üzenetet","Továbbküldöm az összes ismerősömnek"],
+   c:1, fb:"Siettető nyereményes üzenet általában adathalászat. Ne kattints, jelentsd."},
+  {q:"Melyik a legjobb jelszóvédelem?",
+   a:["Ugyanaz a rövid jelszó mindenhol","Hosszú, fiókonként más jelszó és kétlépcsős azonosítás","A nevem és a születési évem"],
+   c:1, fb:"A hosszú, egyedi jelszó és a kétlépcsős azonosítás együtt jó védelem."},
+  {q:"A barátod feltöltött rólad egy képet, ami zavar. Mit tehetsz?",
+   a:["Semmit, ez az ő joga","Megkérem, hogy törölje, és jelentem az oldalon, ha nem teszi","Ugyanilyen képet töltök fel róla"],
+   c:1, fb:"A képmásod védett személyes adat, kérheted a törlést."}
+];
+const quiz = document.getElementById('quiz');
+const scoreEl = document.getElementById('score');
+let score = 0, answered = 0;
+questions.forEach((item, i) => {
+  const box = document.createElement('div');
+  box.className = 'q';
+  box.innerHTML = '<p>' + (i+1) + '. ' + item.q + '</p>';
+  item.a.forEach((text, j) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.addEventListener('click', () => {
+      if (box.classList.contains('done')) return;
+      box.classList.add('done');
+      answered++;
+      if (j === item.c) { score++; b.classList.add('ok'); }
+      else { b.classList.add('no'); box.querySelectorAll('button')[item.c].classList.add('ok'); }
+      if (answered === questions.length) scoreEl.textContent = 'Eredményed: ' + score + ' / ' + questions.length;
+    });
+    box.appendChild(b);
+  });
+  const fb = document.createElement('div');
+  fb.className = 'fb';
+  fb.textContent = item.fb;
+  box.appendChild(fb);
+  quiz.appendChild(box);
+});
+
+// oldalsó sáv: aktív fejezet kiemelése
+const links = document.querySelectorAll('.rail a');
+const secs = [...links].map(a => document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, {rootMargin: '-30% 0px -60% 0px'});
+secs.forEach(s => s && io.observe(s));
+</script>
+</body>
+</html>
